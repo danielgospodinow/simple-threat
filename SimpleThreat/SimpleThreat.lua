@@ -13,7 +13,9 @@ local ANCHORS = {
   BOTTOMLEFT = { "TOPLEFT", "BOTTOMLEFT", 0, -5 },
   BOTTOMRIGHT = { "TOPRIGHT", "BOTTOMRIGHT", 0, -5 },
 }
-local CHAR_DEFAULTS = { enabled = true }
+-- ponytail: Forever has one spec per class (no prot/feral to detect), so the classes that can tank stand in
+local TANK_CLASSES = { WARRIOR = true, PALADIN = true, DRUID = true }
+local CHAR_DEFAULTS = { enabled = true } -- enabled is set from the player's class once loaded
 local db, cdb = DEFAULTS, CHAR_DEFAULTS -- replaced by the saved tables once loaded
 local markers, units = {}, {}
 
@@ -85,9 +87,9 @@ end
 
 local function registerSettings()
   local cat = Settings.RegisterVerticalLayoutCategory("SimpleThreat")
-  local enabled = Settings.RegisterAddOnSetting(cat, "SimpleThreat_enabled", "enabled", cdb, "boolean", "Enabled", true)
+  local enabled = Settings.RegisterAddOnSetting(cat, "SimpleThreat_enabled", "enabled", cdb, "boolean", "Enabled", CHAR_DEFAULTS.enabled)
   enabled:SetValueChangedCallback(refresh)
-  Settings.CreateCheckbox(cat, enabled, "Show threat markers on this character. Saved per character.")
+  Settings.CreateCheckbox(cat, enabled, "Show threat markers on this character. On by default for warriors, paladins and druids. Saved per character.")
   local function dropdown(key, name, tooltip, options)
     local setting = Settings.RegisterAddOnSetting(cat, "SimpleThreat_" .. key, key, db, "string", name, DEFAULTS[key])
     setting:SetValueChangedCallback(refresh)
@@ -130,6 +132,8 @@ f:SetScript("OnEvent", function(_, event, arg)
       if SimpleThreatDB[k] == nil then SimpleThreatDB[k] = v end
     end
     db = SimpleThreatDB
+    local _, class = UnitClass("player")
+    CHAR_DEFAULTS.enabled = TANK_CLASSES[class] or false
     SimpleThreatCharDB = SimpleThreatCharDB or {}
     for k, v in pairs(CHAR_DEFAULTS) do
       if SimpleThreatCharDB[k] == nil then SimpleThreatCharDB[k] = v end

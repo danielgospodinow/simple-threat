@@ -22,13 +22,15 @@ Open the settings by typing **`/st`** in chat. They're also in the game menu und
 
 | Setting | What it does | Choices | Default |
 |---|---|---|---|
-| **Enabled** | Turns the addon on or off. Saved **per character**, so you can switch it off on alts that don't tank. | On, Off | On |
+| **Enabled** | Turns the addon on or off. Saved **per character**. | On, Off | On for warriors, paladins and druids; off for everyone else |
 | **Style** | What the marker looks like: your threat % as a colored number, or just a colored circle. | Number, Circle | Number |
 | **Position** | Which corner of the enemy's health bar the marker sits at. | Top left, Top right, Bottom left, Bottom right | Bottom right |
 | **Horizontal offset** | Nudges the marker sideways from that corner. Negative moves it left, positive right. | −50 to 50 pixels | 0 |
 | **Vertical offset** | Nudges the marker up or down from that corner. Negative moves it down, positive up. | −50 to 50 pixels | 0 |
 
 Everything except **Enabled** is shared by all your characters.
+
+The default is based on class, not spec: WoW: Forever has one spec per class, so there's no protection or feral spec to detect. A retribution paladin or a restoration druid gets the addon on too and can switch it off with `/st`.
 
 ### Forever's hidden threat values
 
