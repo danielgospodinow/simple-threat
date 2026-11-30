@@ -5,10 +5,10 @@ local colors = { [0] = RED, [1] = YELLOW, [2] = YELLOW, [3] = GREEN }
 local secret = issecretvalue or function() return false end
 local CIRCLE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
-local DEFAULTS = { corner = "BOTTOMRIGHT", style = "number" }
--- corner -> marker point, health bar point, x, y
+local DEFAULTS = { corner = "BOTTOMRIGHT", style = "number", x = 0, y = 0 }
+-- corner -> marker point, health bar point, x, y, extra x for the circle
 local ANCHORS = {
-  TOPLEFT = { "BOTTOMLEFT", "TOPLEFT", 0, 2 },
+  TOPLEFT = { "BOTTOMLEFT", "TOPLEFT", 0, 2, -6 }, -- circle clears the start of the mob's name
   TOPRIGHT = { "BOTTOMRIGHT", "TOPRIGHT", 0, 2 },
   BOTTOMLEFT = { "TOPLEFT", "BOTTOMLEFT", 0, -5 },
   BOTTOMRIGHT = { "TOPRIGHT", "BOTTOMRIGHT", 0, -5 },
@@ -59,18 +59,19 @@ local function update(unit)
   local uf = plate.UnitFrame
   local bar = uf and uf.healthBar or plate
   local a = ANCHORS[db.corner] or ANCHORS.BOTTOMRIGHT
+  local x, y = a[3] + db.x, a[4] + db.y
   local number = db.style == "number"
   m.text:SetShown(number)
   m.ring:SetShown(not number)
   m.dot:SetShown(not number)
   if number then
     m.text:ClearAllPoints()
-    m.text:SetPoint(a[1], bar, a[2], a[3], a[4])
+    m.text:SetPoint(a[1], bar, a[2], x, y)
     m.text:SetFormattedText("%.0f", pct)
     m.text:SetTextColor(r, g, b)
   else
     m.ring:ClearAllPoints()
-    m.ring:SetPoint(a[1], bar, a[2], a[3], a[4])
+    m.ring:SetPoint(a[1], bar, a[2], x + (a[5] or 0), y)
     m.dot:SetVertexColor(r, g, b)
   end
   m:Show()
@@ -95,7 +96,18 @@ local function registerSettings()
     { { "number", "Number" }, { "circle", "Circle" } })
   dropdown("corner", "Position", "Which corner of the enemy's health bar the marker sits at.",
     { { "TOPLEFT", "Top left" }, { "TOPRIGHT", "Top right" }, { "BOTTOMLEFT", "Bottom left" }, { "BOTTOMRIGHT", "Bottom right" } })
+  local function slider(key, name, tooltip)
+    local setting = Settings.RegisterAddOnSetting(cat, "SimpleThreat_" .. key, key, db, "number", name, DEFAULTS[key])
+    setting:SetValueChangedCallback(refresh)
+    local opts = Settings.CreateSliderOptions(-50, 50, 1)
+    opts:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right)
+    Settings.CreateSlider(cat, setting, opts, tooltip)
+  end
+  slider("x", "Horizontal offset", "Move the marker left (negative) or right (positive), in pixels.")
+  slider("y", "Vertical offset", "Move the marker down (negative) or up (positive), in pixels.")
   Settings.RegisterAddOnCategory(cat)
+  SLASH_SIMPLETHREAT1 = "/st"
+  SlashCmdList.SIMPLETHREAT = function() Settings.OpenToCategory(cat:GetID()) end
 end
 
 local f = CreateFrame("Frame")

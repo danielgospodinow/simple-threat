@@ -16,12 +16,14 @@ The marker disappears when you're not on the mob's threat list, so out of combat
 
 ### Settings
 
-In **Options → AddOns → SimpleThreat**:
+Type `/st`, or open **Options → AddOns → SimpleThreat**:
 
 | Setting | Choices | Default |
 |---|---|---|
 | Style | Number, Circle | Number |
 | Position | Top left, Top right, Bottom left, Bottom right (corner of the health bar) | Bottom right |
+| Horizontal offset | −50 to 50 pixels; negative moves left | 0 |
+| Vertical offset | −50 to 50 pixels; negative moves down | 0 |
 
 ### Forever's hidden threat values
 
