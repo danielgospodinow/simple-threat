@@ -74,3 +74,10 @@ Then restart the game completely.
 ## Releasing
 
 Every change under `SimpleThreat/` must raise `VERSION` (`MAJOR.MINOR.PATCH`); CI fails the pull request otherwise. When it reaches `main`, the release workflow builds `SimpleThreat-<version>.zip` and publishes it as a GitHub release.
+
+The same workflow then uploads that zip to CurseForge, marked for the WoW: Forever version in the TOC. It needs:
+
+- the secret `CURSE_FORGE_API_KEY`: an [author API token](https://authors.curseforge.com/account/api-tokens);
+- the variable `CURSEFORGE_PROJECT_ID`: the number under **About Project** on the CurseForge page. Without it the upload is skipped.
+
+If only the upload fails, use **Re-run failed jobs**. To upload the current version by hand, run the **Release** workflow from the Actions tab; don't do that for a version CurseForge already has, or it may be listed twice.
