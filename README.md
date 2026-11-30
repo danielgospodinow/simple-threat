@@ -2,7 +2,9 @@
 
 A tiny **World of Warcraft: Forever** addon that shows your threat on enemy nameplates.
 
-![SimpleThreat on a Vicious Gray Bear: the green 100 under the health bar is your threat](docs/screenshot.webp)
+| Number | Circle |
+|---|---|
+| ![Number style: the green 100 under the Vicious Gray Bear's health bar is your threat %](docs/screenshot-number.webp) | ![Circle style: the green circle right of the Saltwater Crocolisk's health bar means the mob is on you](docs/screenshot-circle.webp) |
 
 Each enemy you're in combat with gets a marker under the bottom-right corner of its health bar: either a number, your threat as a percentage of what it takes to pull the mob, or just a colored circle. The color says where you stand:
 
