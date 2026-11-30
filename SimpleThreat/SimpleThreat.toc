@@ -3,4 +3,5 @@
 ## Notes: Threat on enemy nameplates as a colored number or circle
 ## Version: dev
 ## SavedVariables: SimpleThreatDB
+## SavedVariablesPerCharacter: SimpleThreatCharDB
 SimpleThreat.lua

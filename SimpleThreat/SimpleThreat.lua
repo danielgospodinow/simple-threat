@@ -13,7 +13,8 @@ local ANCHORS = {
   BOTTOMLEFT = { "TOPLEFT", "BOTTOMLEFT", 0, -5 },
   BOTTOMRIGHT = { "TOPRIGHT", "BOTTOMRIGHT", 0, -5 },
 }
-local db = DEFAULTS -- replaced by SimpleThreatDB once loaded
+local CHAR_DEFAULTS = { enabled = true }
+local db, cdb = DEFAULTS, CHAR_DEFAULTS -- replaced by the saved tables once loaded
 local markers, units = {}, {}
 
 local function marker(plate)
@@ -39,6 +40,7 @@ local function update(unit)
   local plate = C_NamePlate.GetNamePlateForUnit(unit)
   if not plate then return end
   local m = marker(plate)
+  if not cdb.enabled then return m:Hide() end
 
   local isTanking, status, pct
   if UnitCanAttack("player", unit) then
@@ -83,6 +85,9 @@ end
 
 local function registerSettings()
   local cat = Settings.RegisterVerticalLayoutCategory("SimpleThreat")
+  local enabled = Settings.RegisterAddOnSetting(cat, "SimpleThreat_enabled", "enabled", cdb, "boolean", "Enabled", true)
+  enabled:SetValueChangedCallback(refresh)
+  Settings.CreateCheckbox(cat, enabled, "Show threat markers on this character. Saved per character.")
   local function dropdown(key, name, tooltip, options)
     local setting = Settings.RegisterAddOnSetting(cat, "SimpleThreat_" .. key, key, db, "string", name, DEFAULTS[key])
     setting:SetValueChangedCallback(refresh)
@@ -125,6 +130,11 @@ f:SetScript("OnEvent", function(_, event, arg)
       if SimpleThreatDB[k] == nil then SimpleThreatDB[k] = v end
     end
     db = SimpleThreatDB
+    SimpleThreatCharDB = SimpleThreatCharDB or {}
+    for k, v in pairs(CHAR_DEFAULTS) do
+      if SimpleThreatCharDB[k] == nil then SimpleThreatCharDB[k] = v end
+    end
+    cdb = SimpleThreatCharDB
     local ok, err = pcall(registerSettings)
     if not ok then print("SimpleThreat: settings panel unavailable (" .. tostring(err) .. "); defaults are used.") end
     return

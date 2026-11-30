@@ -6,7 +6,7 @@ A tiny **World of Warcraft: Forever** addon that shows your threat on enemy name
 |---|---|
 | ![Number style: the green 100 under the Vicious Gray Bear's health bar is your threat %](docs/screenshot-number.webp) | ![Circle style: the green circle right of the Saltwater Crocolisk's health bar means the mob is on you](docs/screenshot-circle.webp) |
 
-Each enemy you're in combat with gets a marker under the bottom-right corner of its health bar: either a number, your threat as a percentage of what it takes to pull the mob, or just a colored circle. The color says where you stand:
+Each enemy you're in combat with gets a marker by its health bar: either a number, your threat as a percentage of what it takes to pull the mob, or just a colored circle. Which one, and where it sits, is up to you: type **`/st`** in chat to open the [settings](#settings). The color says where you stand:
 
 | Color | Meaning |
 |---|---|
@@ -16,16 +16,19 @@ Each enemy you're in combat with gets a marker under the bottom-right corner of 
 
 The marker disappears when you're not on the mob's threat list, so out of combat nothing shows.
 
-### Settings
+## Settings
 
-Type `/st`, or open **Options → AddOns → SimpleThreat**:
+Open the settings by typing **`/st`** in chat. They're also in the game menu under **Options → AddOns → SimpleThreat**. Changes apply immediately, with no `/reload` needed.
 
-| Setting | Choices | Default |
-|---|---|---|
-| Style | Number, Circle | Number |
-| Position | Top left, Top right, Bottom left, Bottom right (corner of the health bar) | Bottom right |
-| Horizontal offset | −50 to 50 pixels; negative moves left | 0 |
-| Vertical offset | −50 to 50 pixels; negative moves down | 0 |
+| Setting | What it does | Choices | Default |
+|---|---|---|---|
+| **Enabled** | Turns the addon on or off. Saved **per character**, so you can switch it off on alts that don't tank. | On, Off | On |
+| **Style** | What the marker looks like: your threat % as a colored number, or just a colored circle. | Number, Circle | Number |
+| **Position** | Which corner of the enemy's health bar the marker sits at. | Top left, Top right, Bottom left, Bottom right | Bottom right |
+| **Horizontal offset** | Nudges the marker sideways from that corner. Negative moves it left, positive right. | −50 to 50 pixels | 0 |
+| **Vertical offset** | Nudges the marker up or down from that corner. Negative moves it down, positive up. | −50 to 50 pixels | 0 |
+
+Everything except **Enabled** is shared by all your characters.
 
 ### Forever's hidden threat values
 
