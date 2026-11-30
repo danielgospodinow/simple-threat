@@ -1,5 +1,6 @@
 ## Interface: 16001
 ## Title: SimpleThreat
-## Notes: Colored threat % on enemy nameplates
+## Notes: Threat on enemy nameplates as a colored number or circle
 ## Version: dev
+## SavedVariables: SimpleThreatDB
 SimpleThreat.lua

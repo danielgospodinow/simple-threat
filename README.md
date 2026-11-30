@@ -4,7 +4,7 @@ A tiny **World of Warcraft: Forever** addon that shows your threat on enemy name
 
 ![SimpleThreat on a Vicious Gray Bear: the green 100 under the health bar is your threat](docs/screenshot.webp)
 
-Each enemy you're in combat with gets a number under the bottom-left of its health bar: your threat as a percentage of what it takes to pull the mob. The color says where you stand:
+Each enemy you're in combat with gets a marker under the bottom-right corner of its health bar: either a number, your threat as a percentage of what it takes to pull the mob, or just a colored circle. The color says where you stand:
 
 | Color | Meaning |
 |---|---|
@@ -12,11 +12,20 @@ Each enemy you're in combat with gets a number under the bottom-left of its heal
 | Yellow | At risk: you're about to pull it, or you're tanking it but someone is close to taking it. |
 | Red | The mob is on someone else. |
 
-The number disappears when you're not on the mob's threat list, so out of combat nothing shows. There are no settings.
+The marker disappears when you're not on the mob's threat list, so out of combat nothing shows.
+
+### Settings
+
+In **Options → AddOns → SimpleThreat**:
+
+| Setting | Choices | Default |
+|---|---|---|
+| Style | Number, Circle | Number |
+| Position | Top left, Top right, Bottom left, Bottom right (corner of the health bar) | Bottom right |
 
 ### Forever's hidden threat values
 
-WoW: Forever sometimes hides threat from addons, for example in combat or in instances. An addon can still display the hidden number, but can't compare it, so it can't tell "at risk" apart from the other states. While threat is hidden, the color is only **green** (you're tanking) or **red** (you're not), never yellow.
+WoW: Forever sometimes hides threat from addons, for example in combat or in instances. An addon can still display the hidden number and color the marker, but can't compare the value, so it can't tell "at risk" apart from the other states. While threat is hidden, the color is only **green** (you're tanking) or **red** (you're not), never yellow.
 
 If you want the yellow warning there too, Blizzard's own nameplates can show it: **Options → Nameplates → Threat Display → Health Bar Color**. It works alongside SimpleThreat.
 
