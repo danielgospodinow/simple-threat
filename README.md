@@ -11,7 +11,7 @@ Each enemy you're in combat with gets a marker by its health bar: either a numbe
 | Default color | Meaning |
 |---|---|
 | Green | The mob is on you. |
-| Yellow | At risk: you're about to pull it, or you're tanking it but someone is close to taking it. |
+| Yellow | At risk: you're about to pull it, or you're about to lose it. This is when the game's own combat text says "High Threat" or "Losing Threat". |
 | Red | The mob is on someone else. |
 
 The marker disappears when you're not on the mob's threat list, so out of combat nothing shows.
@@ -37,7 +37,7 @@ The default is based on class, not spec: WoW: Forever has one spec per class, so
 
 ### Forever's hidden threat values
 
-WoW: Forever sometimes hides threat from addons, for example in combat or in instances. An addon can still display the hidden number and color the marker, but can't compare the value, so it can't tell "at risk" apart from the other states. While threat is hidden, you only get the **on you** color (green by default) or the **on someone else** color (red), never **at risk** (yellow).
+WoW: Forever can hide threat from addons. An addon can still display a hidden percentage, but can't compare hidden values. The color comes from your threat status, which Forever hides separately from the percentage. If it hides the status as well, you only get the **on you** color (green by default) or the **on someone else** color (red), never **at risk** (yellow).
 
 If you want the yellow warning there too, Blizzard's own nameplates can show it: **Options → Nameplates → Threat Display → Health Bar Color**. It works alongside SimpleThreat.
 

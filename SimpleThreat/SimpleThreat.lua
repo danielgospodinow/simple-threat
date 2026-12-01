@@ -52,12 +52,14 @@ local function update(unit)
   local m = marker(plate)
   if not cdb.enabled then return m:Hide() end
 
-  local isTanking, status, pct
+  local status, isTanking, pct, _
   if UnitCanAttack("player", unit) then
-    isTanking, status, pct = UnitDetailedThreatSituation("player", unit)
+    -- Forever hides threat as "secret values" when restricted: they can be displayed but not compared.
+    -- Status comes from its own call because its restriction is separate from that of the detailed values.
+    status = UnitThreatSituation("player", unit)
+    isTanking, _, pct = UnitDetailedThreatSituation("player", unit)
   end
-  -- Forever hides threat as "secret values" when restricted: they can be displayed but not compared
-  if not secret(status) and status == nil then return m:Hide() end
+  if not secret(status) and status == nil or not secret(pct) and pct == nil then return m:Hide() end
 
   local r, g, b
   if secret(status) then
