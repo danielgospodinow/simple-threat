@@ -6,9 +6,9 @@ A tiny **World of Warcraft: Forever** addon that shows your threat on enemy name
 |---|---|
 | ![Number style: the green 100 under the Vicious Gray Bear's health bar is your threat %](docs/screenshot-number.webp) | ![Circle style: the green circle right of the Saltwater Crocolisk's health bar means the mob is on you](docs/screenshot-circle.webp) |
 
-Each enemy you're in combat with gets a marker by its health bar: either a number, your threat as a percentage of what it takes to pull the mob, or just a colored circle. Which one, and where it sits, is up to you: type **`/st`** in chat to open the [settings](#settings). The color says where you stand:
+Each enemy you're in combat with gets a marker by its health bar: either a number, your threat as a percentage of what it takes to pull the mob, or just a colored circle or square. Which one, and where it sits, is up to you: type **`/st`** in chat to open the [settings](#settings). The color says where you stand:
 
-| Color | Meaning |
+| Default color | Meaning |
 |---|---|
 | Green | The mob is on you. |
 | Yellow | At risk: you're about to pull it, or you're tanking it but someone is close to taking it. |
@@ -23,10 +23,13 @@ Open the settings by typing **`/st`** in chat. They're also in the game menu und
 | Setting | What it does | Choices | Default |
 |---|---|---|---|
 | **Enabled** | Turns the addon on or off. Saved **per character**. | On, Off | On for warriors, paladins and druids; off for everyone else |
-| **Style** | What the marker looks like: your threat % as a colored number, or just a colored circle. | Number, Circle | Number |
+| **Style** | What the marker looks like: your threat % as a colored number, or just a colored circle or square. | Number, Circle, Square | Number |
 | **Position** | Which corner of the enemy's health bar the marker sits at. | Top left, Top right, Bottom left, Bottom right | Bottom right |
 | **Horizontal offset** | Nudges the marker sideways from that corner. Negative moves it left, positive right. | −50 to 50 pixels | 0 |
 | **Vertical offset** | Nudges the marker up or down from that corner. Negative moves it down, positive up. | −50 to 50 pixels | 0 |
+| **Color: on you** | The marker's color when the mob is on you. | Any color | Green |
+| **Color: at risk** | Its color when you're about to pull the mob, or about to lose it. | Any color | Yellow |
+| **Color: on someone else** | Its color when the mob is on someone else. | Any color | Red |
 
 Everything except **Enabled** is shared by all your characters.
 
@@ -34,7 +37,7 @@ The default is based on class, not spec: WoW: Forever has one spec per class, so
 
 ### Forever's hidden threat values
 
-WoW: Forever sometimes hides threat from addons, for example in combat or in instances. An addon can still display the hidden number and color the marker, but can't compare the value, so it can't tell "at risk" apart from the other states. While threat is hidden, the color is only **green** (you're tanking) or **red** (you're not), never yellow.
+WoW: Forever sometimes hides threat from addons, for example in combat or in instances. An addon can still display the hidden number and color the marker, but can't compare the value, so it can't tell "at risk" apart from the other states. While threat is hidden, you only get the **on you** color (green by default) or the **on someone else** color (red), never **at risk** (yellow).
 
 If you want the yellow warning there too, Blizzard's own nameplates can show it: **Options → Nameplates → Threat Display → Health Bar Color**. It works alongside SimpleThreat.
 

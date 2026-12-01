@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: SimpleThreat
-## Notes: Threat on enemy nameplates as a colored number or circle
+## Notes: Threat on enemy nameplates as a colored number, circle or square
 ## Version: dev
 ## SavedVariables: SimpleThreatDB
 ## SavedVariablesPerCharacter: SimpleThreatCharDB

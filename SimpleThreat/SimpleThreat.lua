@@ -1,14 +1,19 @@
 local ADDON = ...
 -- Threat status: 0 = not tanking, 1 = about to pull, 2 = tanking but insecure, 3 = tanking
-local GREEN, YELLOW, RED = CreateColor(0.2, 1, 0.2), CreateColor(1, 1, 0), CreateColor(1, 0.2, 0.2)
-local colors = { [0] = RED, [1] = YELLOW, [2] = YELLOW, [3] = GREEN }
+local colors -- status -> color, filled by loadColors
 local secret = issecretvalue or function() return false end
-local CIRCLE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+local SHAPES = { -- style -> texture; the number style has none
+  circle = "Interface\\CharacterFrame\\TempPortraitAlphaMask",
+  square = "Interface\\Buttons\\WHITE8X8",
+}
 
-local DEFAULTS = { corner = "BOTTOMRIGHT", style = "number", x = 0, y = 0 }
--- corner -> marker point, health bar point, x, y, extra x for the circle
+local DEFAULTS = {
+  corner = "BOTTOMRIGHT", style = "number", x = 0, y = 0,
+  safe = "ff33ff33", risk = "ffffff00", lost = "ffff3333", -- AARRGGBB, as the settings color swatch stores it
+}
+-- corner -> marker point, health bar point, x, y, extra x for the circle and square
 local ANCHORS = {
-  TOPLEFT = { "BOTTOMLEFT", "TOPLEFT", 0, 2, -6 }, -- circle clears the start of the mob's name
+  TOPLEFT = { "BOTTOMLEFT", "TOPLEFT", 0, 2, -6 }, -- shape clears the start of the mob's name
   TOPRIGHT = { "BOTTOMRIGHT", "TOPRIGHT", 0, 2 },
   BOTTOMLEFT = { "TOPLEFT", "BOTTOMLEFT", 0, -5 },
   BOTTOMRIGHT = { "TOPRIGHT", "BOTTOMRIGHT", 0, -5 },
@@ -19,6 +24,11 @@ local CHAR_DEFAULTS = { enabled = true } -- enabled is set from the player's cla
 local db, cdb = DEFAULTS, CHAR_DEFAULTS -- replaced by the saved tables once loaded
 local markers, units = {}, {}
 
+local function loadColors()
+  local safe, risk, lost = CreateColorFromHexString(db.safe), CreateColorFromHexString(db.risk), CreateColorFromHexString(db.lost)
+  colors = { [0] = lost, [1] = risk, [2] = risk, [3] = safe }
+end
+
 local function marker(plate)
   local m = markers[plate]
   if m then return m end
@@ -26,12 +36,10 @@ local function marker(plate)
   m:SetAllPoints()
   m:SetFrameLevel(plate:GetFrameLevel() + 20)
   m.text = m:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  m.ring = m:CreateTexture(nil, "ARTWORK") -- dark outline so the circle reads on any background
-  m.ring:SetTexture(CIRCLE)
+  m.ring = m:CreateTexture(nil, "ARTWORK") -- dark outline so the shape reads on any background
   m.ring:SetVertexColor(0, 0, 0)
   m.ring:SetSize(12, 12)
   m.dot = m:CreateTexture(nil, "OVERLAY")
-  m.dot:SetTexture(CIRCLE)
   m.dot:SetSize(10, 10)
   m.dot:SetPoint("CENTER", m.ring)
   markers[plate] = m
@@ -53,8 +61,8 @@ local function update(unit)
 
   local r, g, b
   if secret(status) then
-    -- ponytail: a secret status can't pick a color, only isTanking can (green/red, no yellow)
-    r, g, b = C_CurveUtil.EvaluateColorFromBoolean(isTanking, GREEN, RED):GetRGB()
+    -- ponytail: a secret status can't pick a color, only isTanking can (safe/lost, no at-risk color)
+    r, g, b = C_CurveUtil.EvaluateColorFromBoolean(isTanking, colors[3], colors[0]):GetRGB()
   else
     r, g, b = colors[status]:GetRGB()
   end
@@ -64,11 +72,11 @@ local function update(unit)
   local bar = uf and uf.healthBar or plate
   local a = ANCHORS[db.corner] or ANCHORS.BOTTOMRIGHT
   local x, y = a[3] + db.x, a[4] + db.y
-  local number = db.style == "number"
-  m.text:SetShown(number)
-  m.ring:SetShown(not number)
-  m.dot:SetShown(not number)
-  if number then
+  local shape = SHAPES[db.style]
+  m.text:SetShown(not shape)
+  m.ring:SetShown(shape ~= nil)
+  m.dot:SetShown(shape ~= nil)
+  if not shape then
     m.text:ClearAllPoints()
     m.text:SetPoint(a[1], bar, a[2], x, y)
     m.text:SetFormattedText("%.0f", pct)
@@ -76,6 +84,8 @@ local function update(unit)
   else
     m.ring:ClearAllPoints()
     m.ring:SetPoint(a[1], bar, a[2], x + (a[5] or 0), y)
+    m.ring:SetTexture(shape)
+    m.dot:SetTexture(shape)
     m.dot:SetVertexColor(r, g, b)
   end
   m:Show()
@@ -99,8 +109,8 @@ local function registerSettings()
       return c:GetData()
     end, tooltip)
   end
-  dropdown("style", "Style", "Show your threat % as a number, or just a colored circle.",
-    { { "number", "Number" }, { "circle", "Circle" } })
+  dropdown("style", "Style", "Show your threat % as a number, or just a colored circle or square.",
+    { { "number", "Number" }, { "circle", "Circle" }, { "square", "Square" } })
   dropdown("corner", "Position", "Which corner of the enemy's health bar the marker sits at.",
     { { "TOPLEFT", "Top left" }, { "TOPRIGHT", "Top right" }, { "BOTTOMLEFT", "Bottom left" }, { "BOTTOMRIGHT", "Bottom right" } })
   local function slider(key, name, tooltip)
@@ -112,6 +122,14 @@ local function registerSettings()
   end
   slider("x", "Horizontal offset", "Move the marker left (negative) or right (positive), in pixels.")
   slider("y", "Vertical offset", "Move the marker down (negative) or up (positive), in pixels.")
+  local function color(key, name, tooltip)
+    local setting = Settings.RegisterAddOnSetting(cat, "SimpleThreat_" .. key, key, db, "string", name, DEFAULTS[key])
+    setting:SetValueChangedCallback(function() loadColors() refresh() end)
+    Settings.CreateColorSwatch(cat, setting, tooltip)
+  end
+  color("safe", "Color: on you", "The mob is on you.")
+  color("risk", "Color: at risk", "You're about to pull the mob, or about to lose it.")
+  color("lost", "Color: on someone else", "The mob is on someone else.")
   Settings.RegisterAddOnCategory(cat)
   SLASH_SIMPLETHREAT1 = "/st"
   SlashCmdList.SIMPLETHREAT = function() Settings.OpenToCategory(cat:GetID()) end
@@ -132,6 +150,7 @@ f:SetScript("OnEvent", function(_, event, arg)
       if SimpleThreatDB[k] == nil then SimpleThreatDB[k] = v end
     end
     db = SimpleThreatDB
+    loadColors()
     local _, class = UnitClass("player")
     CHAR_DEFAULTS.enabled = TANK_CLASSES[class] or false
     SimpleThreatCharDB = SimpleThreatCharDB or {}
